@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9edf1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ATOMERS Hub — بوابة طلاب وأولياء الأمور | مدرسة الضبعة النووية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #e9edf1;
+  --surface: #ffffff;
+  --line: #d5dce4;
+  --line-strong: #c2ccd6;
+  --ink: #14181f;
+  --silver: #5b6472;
+  --core: #ffc700;
+  --cyan: #14181f;
+  --gold: #ffc700;
+  --gold-soft: #9a6700;
+  --green: #16a34a;
+  --red: #dc2626;
+  --blue: var(--core);
+  --violet: var(--core);
+  --border: var(--line);
+  --nav-h: 72px;
+  --r: 18px;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { width: 100%; overflow-x: hidden; background: var(--bg); }
+
+body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 16px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 34px);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+body.no-bottom-nav { padding-bottom: 36px; }
+::selection { background: rgba(255, 199, 0, .45); color: var(--ink); }
+
+.container { max-width: 1040px; margin: 0 auto; }
+
+svg.i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Panels ---------- */
+.panel {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  padding: 22px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(20, 24, 31, .04);
+}
+.panel::before {
+  content: ""; position: absolute; top: -2px; right: 24px; width: 52px; height: 4px;
+  background: var(--gold); border-radius: 0 0 4px 4px;
+}
+
+/* ---------- Header ---------- */
+header.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 24px;
+  background: transparent;
+  position: sticky; top: 8px; z-index: 50;
+}
+.brand-wrap {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--ink); color: #fff;
+  padding: 8px 16px 8px 14px; border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(20, 24, 31, .14);
+}
+.logo {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  color: var(--ink); background: var(--gold); border: none;
+}
+.logo svg.i { width: 22px; height: 22px; animation: spin 16s linear infinite; }
+.brand { font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: 1px; line-height: 1.15; color: #fff; }
+.brand span { color: var(--gold); }
+.sub { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.03);
+}
+.pill.online::before, .pill.offline::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+}
+.pill.online { border-color: #bbf7d0; color: var(--green); background: #f0fdf4; }
+.pill.online::before { animation: pulse 2s ease-in-out infinite; }
+.pill.offline { border-color: #fecaca; color: var(--red); background: #fef2f2; }
+
+/* ---------- Type ---------- */
+h1 { font-size: 24px; font-weight: 900; color: var(--ink); margin-bottom: 6px; line-height: 1.35; }
+h2 { font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; line-height: 1.4; }
+h2::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--gold); border: 1.5px solid var(--ink); flex-shrink: 0; }
+.id-card h2::before { display: none; }
+p { color: var(--silver); font-size: 14.5px; line-height: 1.7; }
+label { display: block; font-size: 13.5px; color: var(--ink); margin: 12px 0 6px; font-weight: 700; }
+
+/* ---------- Inputs ---------- */
+input, select, textarea {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 2px solid var(--line); background: #f8fafc;
+  color: var(--ink); font-family: inherit; font-size: 15.5px; outline: none; min-height: 48px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+input::placeholder, textarea::placeholder { color: #94a3b8; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ink); background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 199, 0, .28);
+}
+textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+select {
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: 18px 50%, 13px 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-left: 34px;
+}
+option { background: #fff; color: var(--ink); }
+
+/* ---------- Buttons ---------- */
+button, .btn-link, .file-label {
+  border: 2px solid var(--ink); border-radius: 12px;
+  padding: 10px 16px; min-height: 46px;
+  font-family: inherit; font-size: 14.5px; font-weight: 800;
+  color: var(--ink); cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; transition: transform .15s ease, background .15s, box-shadow .15s;
+  text-decoration: none;
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--ink);
+}
+button:hover, .btn-link:hover, .file-label:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+button:active, .btn-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+button.secondary, .file-label {
+  background: #fff; color: var(--ink); border: 1.5px solid var(--line-strong);
+  box-shadow: 0 2px 6px rgba(0,0,0,.04); font-weight: 700;
+}
+button.secondary:hover, .file-label:hover { border-color: var(--ink); background: #f8fafc; box-shadow: 0 4px 10px rgba(0,0,0,.06); }
+button.gold-btn { background: var(--gold); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+button.accept-btn { background: var(--green); color: #fff; border-color: #14532d; box-shadow: 0 4px 0 #14532d; }
+button.reject-btn, button.danger-btn {
+  background: #fef2f2; border-color: #fca5a5; color: var(--red); box-shadow: none;
+}
+button.reject-btn:hover, button.danger-btn:hover { background: #fee2e2; border-color: var(--red); box-shadow: none; }
+button.icon-btn { min-height: 38px; padding: 6px 14px; font-size: 13px; border-radius: 10px; }
+button.icon-btn svg.i { width: 16px; height: 16px; }
+.call-btn { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8; flex: 1; box-shadow: none; }
+.wa-btn { background: #f0fdf4; border: 1.5px solid #86efac; color: var(--green); flex: 1; box-shadow: none; }
+.call-btn:hover, .wa-btn:hover { box-shadow: none; }
+.file-label input { display: none; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mono { font-family: var(--mono); font-size: 14px; direction: ltr; display: inline-block; color: var(--ink); font-weight: 700; }
+.pin-badge {
+  font-family: var(--mono); font-size: 13px; font-weight: 700; direction: ltr;
+  background: #fef9c3; border: 1.5px solid #facc15; color: #854d0e;
+  padding: 1px 9px; border-radius: 7px; display: inline-block;
+}
+
+/* ---------- Hero / Role select ---------- */
+.hero-screen { text-align: center; padding: 12px 4px 16px; max-width: 660px; margin: 0 auto; }
+.core {
+  position: relative; width: 196px; height: 196px; margin: 8px auto 26px;
+  background: #fff; border-radius: 50%;
+  box-shadow: 0 14px 32px rgba(20, 24, 31, .08);
+}
+.core .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed var(--ink); }
+.core .ring.r1 { animation: spin 42s linear infinite; }
+.core .ring.r2 { inset: 24px; border: 2px dashed #cbd5e1; animation: spin 28s linear infinite reverse; }
+.core .ring.r3 { inset: 50px; border: 2.5px solid var(--ink); animation: spin 14s linear infinite; }
+.core .ring.r1::after, .core .ring.r3::after {
+  content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px;
+  border-radius: 50%; background: var(--ink); border: 2px solid #fff;
+}
+.core .ring.r1::after { background: var(--gold); border-color: var(--ink); }
+.core .nucleus {
+  position: absolute; inset: 74px; border-radius: 50%;
+  background: var(--gold); border: 3px solid var(--ink);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.core .ticks {
+  position: absolute; inset: 6px; border-radius: 50%;
+  border: 3px solid var(--gold);
+}
+.eyebrow {
+  display: inline-block; background: #fff; border: 1.5px solid var(--line);
+  padding: 9px 20px; border-radius: 14px; font-size: 15px; font-weight: 700;
+  color: var(--ink); margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,.03);
+}
+.hero-title { font-size: clamp(32px, 6.5vw, 48px); font-weight: 900; line-height: 1.3; margin-bottom: 12px; color: var(--ink); }
+.hero-title span {
+  display: inline-block; font-family: var(--mono); background: var(--gold); color: var(--ink);
+  padding: 2px 16px; border-radius: 12px; letter-spacing: 1px; margin-top: 4px;
+}
+.hero-screen > p:not(.eyebrow) { margin-bottom: 26px; font-size: 16.5px; color: var(--silver); font-weight: 600; }
+
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.role-card {
+  background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 22px;
+  flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px;
+  color: var(--ink); min-height: 170px; box-shadow: 0 6px 18px rgba(20, 24, 31, .04);
+  text-align: right; position: relative; overflow: hidden;
+}
+.role-card:hover { border-color: var(--ink); box-shadow: 0 8px 0 var(--ink); transform: translateY(-3px); }
+.role-card .r-ico {
+  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--gold); color: var(--ink); border: 2px solid var(--ink); flex-shrink: 0;
+}
+.role-card .r-ico svg.i { width: 24px; height: 24px; }
+.role-card .r-text { display: flex; flex-direction: column; gap: 4px; }
+.role-card .r-title { font-size: 20px; font-weight: 900; color: var(--ink); }
+.role-card .r-desc { font-size: 13.5px; font-weight: 600; color: var(--silver); line-height: 1.6; }
+.role-card .r-go { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.role-card .r-go svg.i { width: 16px; height: 16px; transition: transform .2s; }
+.role-card:hover .r-go svg.i { transform: translateX(-4px); }
+
+/* ---------- Auth cards ---------- */
+.auth-card { max-width: 460px; margin: 24px auto; padding: 26px; }
+.auth-ico {
+  width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+  margin-bottom: 14px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+}
+.auth-ico.gold { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+.auth-ico svg.i { width: 26px; height: 26px; }
+.auth-card .back-to-role { margin-bottom: 18px; }
+.auth-card > button:not(.back-to-role) { width: 100%; margin-top: 18px; min-height: 52px; font-size: 16px; }
+
+/* ---------- Attendance hero ---------- */
+.attendance-hero {
+  border-radius: 20px; padding: 22px; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  border: 2px solid var(--line); background: #fff;
+}
+.attendance-hero.present { background: #f0fdf4; border-color: #86efac; }
+.attendance-hero.absent { background: #fef2f2; border-color: #fca5a5; }
+.attendance-hero .sub { display: block !important; color: var(--silver) !important; font-weight: 700; }
+#heroStatusSub { color: var(--silver) !important; }
+.status-title { font-size: 24px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+.present .status-title { color: var(--green); }
+.absent .status-title { color: var(--red); }
+.status-icon {
+  width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0; position: relative;
+  display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900;
+}
+.present .status-icon { background: #dcfce7; color: var(--green); border: 2px solid var(--green); }
+.absent .status-icon { background: #fee2e2; color: var(--red); border: 2px solid var(--red); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.meal-card { background: #f8fafc; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; text-align: right; }
+.meal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.meal-card strong { color: var(--ink); font-size: 15.5px; font-weight: 800; }
+.meal-time {
+  font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); direction: ltr;
+  background: var(--gold); padding: 2px 8px; border-radius: 6px;
+}
+.meal-menu { padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px dashed var(--line-strong); font-size: 14px; color: var(--ink); line-height: 1.65; }
+
+.subject-chip {
+  background: #fef9c3; border: 1.5px solid #facc15; color: var(--ink); font-weight: 800;
+  padding: 12px 14px; border-radius: 12px; font-size: 14.5px; flex: 1 1 calc(50% - 10px); text-align: center;
+}
+
+.hw-item, .req-card, .contact-card, .sug-card {
+  background: #f8fafc; border: 1.5px solid var(--line); border-radius: 14px; padding: 15px; margin-bottom: 10px;
+}
+.hw-item { border-right: 4px solid var(--gold); }
+.req-card.pending { border-right: 4px solid var(--gold); }
+.req-card.approved { border-right: 4px solid var(--green); }
+.req-card.rejected { border-right: 4px solid var(--red); }
+.hw-item p, .req-card p, .sug-card p, #pollQuestionText, #triviaQuestion, .countdown-box strong { color: var(--ink) !important; }
+.contact-card strong { color: var(--ink) !important; }
+
+.badge { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; display: inline-block; white-space: nowrap; }
+.badge.pending { background: #fef9c3; border: 1px solid #facc15; color: #854d0e; }
+.badge.approved { background: #dcfce7; border: 1px solid #86efac; color: var(--green); }
+.badge.rejected { background: #fee2e2; border: 1px solid #fca5a5; color: var(--red); }
+
+.notice { padding: 12px 14px; border-radius: 12px; margin: 10px 0; font-size: 13.5px; line-height: 1.6; background: #f1f5f9; border: 1.5px solid var(--line); color: var(--ink); font-weight: 600; }
+.notice.good { background: #f0fdf4; border-color: #86efac; color: var(--green); }
+.notice.bad { background: #fef2f2; border-color: #fca5a5; color: var(--red); }
+
+/* ---------- Student portal ---------- */
+.student-grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+.id-card {
+  position: relative; overflow: hidden; background: var(--ink); color: #fff;
+  border: 2px solid var(--ink); border-radius: 22px; padding: 30px 20px 22px; text-align: center;
+  box-shadow: 0 14px 30px rgba(20, 24, 31, .16);
+}
+.id-card::before {
+  content: ""; position: absolute; top: 12px; left: 50%; width: 54px; height: 7px; margin-left: -27px;
+  border-radius: 6px; background: var(--bg);
+}
+.id-card h2 { color: #fff; justify-content: center; }
+.id-card-badge {
+  display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--ink);
+  background: var(--gold); padding: 3px 12px; border-radius: 999px; margin-bottom: 12px;
+}
+.qr-wrap { position: relative; overflow: hidden; background: #fff; padding: 12px; border-radius: 16px; display: inline-block; margin: 14px auto; }
+.cred-box { background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.25); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13.5px; color: #e2e8f0; display: flex; flex-direction: column; gap: 4px; }
+.cred-box .mono { color: var(--gold); }
+
+.countdown-box {
+  background: var(--gold); border: 2px solid var(--ink); border-radius: 18px;
+  padding: 18px 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.countdown-box small { color: #3f3200 !important; font-weight: 700; }
+.timer-digits { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--ink); direction: ltr; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.quote-box { background: #fef9c3; border: 1.5px solid #facc15; border-radius: 14px; padding: 16px; margin-bottom: 14px; color: var(--ink); font-size: 15px; line-height: 1.8; font-weight: 700; }
+
+.poll-option {
+  width: 100%; justify-content: space-between; margin-top: 8px;
+  background: #f8fafc; border: 1.5px solid var(--line-strong); color: var(--ink);
+  text-align: right; box-shadow: none; font-weight: 700;
+}
+.poll-option:hover { border-color: var(--ink); background: #fff; box-shadow: none; }
+.poll-option.voted { border-color: var(--green); background: #f0fdf4; color: var(--green); }
+#triviaChoices button { flex: 1 1 200px; background: #fff; border: 1.5px solid var(--line-strong); color: var(--ink); box-shadow: none; font-weight: 700; }
+#triviaChoices button:hover { border-color: var(--ink); background: #fef9c3; }
+
+/* ---------- Admin ---------- */
+.stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.stat-mini { background: #f8fafc; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; text-align: right; font-size: 13px; color: var(--silver); font-weight: 700; }
+.stat-mini b { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--ink); display: block; line-height: 1.3; }
+.table-wrap { overflow-x: auto; max-height: 460px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 11px 13px; text-align: right; border-bottom: 1px solid var(--line); }
+th { background: var(--ink); color: #fff; font-weight: 700; font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
+tr:hover td { background: #fef9c3; }
+
+.admin-subtabs {
+  display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding: 6px; margin: 10px 0 18px;
+  background: #f1f5f9; border: 1.5px solid var(--line); border-radius: 14px; scrollbar-width: none;
+}
+.admin-subtabs::-webkit-scrollbar { display: none; }
+.admin-subtabs button {
+  flex: 0 0 auto; white-space: nowrap; min-height: 38px; padding: 7px 14px; font-size: 13.5px;
+  border-radius: 10px; background: transparent; border: 1.5px solid transparent; color: var(--silver); box-shadow: none;
+}
+.admin-subtabs button:hover { color: var(--ink); transform: none; box-shadow: none; }
+.admin-subtabs button.active { background: var(--ink); color: var(--gold); border-color: var(--ink); box-shadow: none; }
+
+/* ---------- Bottom dock ---------- */
+.bottom-nav {
+  position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; right: 10px; z-index: 999;
+  height: var(--nav-h); padding: 7px; background: var(--ink);
+  border: 2px solid var(--ink); border-radius: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  box-shadow: 0 12px 28px rgba(20, 24, 31, .28);
+}
+.bnav-btn {
+  background: transparent; border: 1.5px solid transparent; border-radius: 15px; color: #cbd5e1;
+  padding: 6px 4px; min-height: 0; height: 100%; flex-direction: column; gap: 4px;
+  font-size: 11.5px; font-weight: 700; box-shadow: none;
+}
+.bnav-btn:hover { transform: none; box-shadow: none; color: #fff; }
+.bnav-btn .ico { line-height: 0; }
+.bnav-btn .ico svg.i { width: 21px; height: 21px; }
+.bnav-btn.active { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+.tab-pane, .admin-pane, .auth-card { animation: rise .3s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (max-width: 820px) {
+  .student-grid { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  body { padding: 10px 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 30px); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .subject-chip { flex: 1 1 100%; }
+  .full-mobile { width: 100%; }
+  .core { width: 170px; height: 170px; }
+  .core .ring.r2 { inset: 20px; } .core .ring.r3 { inset: 42px; } .core .nucleus { inset: 64px; }
+  .countdown-box { flex-direction: column; align-items: stretch; text-align: center; }
+  .timer-digits { font-size: 38px; text-align: center; display: block; }
+  .panel { padding: 16px; }
+  .between > button, .between > .row { width: 100%; }
+  .between > .row > button { flex: 1; }
+  .row > input, .row > select, .row > textarea { flex: 1 1 100%; }
+  .stats-bar { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-mini b { font-size: 16px; }
+  .table-wrap { border: 0; max-height: none; overflow: visible; background: transparent; }
+  .table-wrap thead { display: none; }
+  .table-wrap table, .table-wrap tbody { display: block; }
+  .table-wrap tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 14px; margin-bottom: 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; }
+  .table-wrap td { display: block; padding: 0; border: 0; }
+  .table-wrap td.c-seq { display: none; }
+  .table-wrap td.c-name { grid-column: 1; grid-row: 1; font-size: 15px; }
+  .table-wrap td.c-pin { grid-column: 2; grid-row: 1; }
+  .table-wrap td.c-user { grid-column: 1; grid-row: 2; }
+  .table-wrap td.c-class { grid-column: 1 / -1; grid-row: 3; font-size: 12.5px; color: var(--silver); }
+  .table-wrap td.c-actions { grid-column: 1 / -1; grid-row: 4; display: flex; margin-top: 6px; }
+  .table-wrap td.c-actions button { flex: 1; }
+}
+@media (max-width: 460px) {
+  .role-grid { grid-template-columns: 1fr; }
+  .role-card { min-height: 0; flex-direction: row; align-items: center; }
+  .role-card .r-go { display: none; }
+  header .sub { display: none; }
+  header.topbar { flex-wrap: nowrap; padding: 6px 4px; gap: 6px; }
+  .brand-wrap { padding: 6px 10px; gap: 8px; }
+  .logo { width: 32px; height: 32px; }
+  .brand { font-size: 13.5px; }
+}
+@media (min-width: 721px) {
+  .bottom-nav { max-width: 500px; left: 50%; right: auto; width: 100%; transform: translateX(-50%); }
+}
+</style>
+</head>
+<body class="no-bottom-nav">
+<div class="container">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg></span>
+      <div>
+        <div class="brand" dir="ltr">ATOMERS <span>HUB</span></div>
+        <div class="sub">بوابة طلاب وأولياء الأمور — مدرسة الضبعة النووية</div>
+      </div>
+    </div>
+    <div class="row">
+      <span id="cloudBadge" class="pill" role="status">جاري الاتصال...</span>
+      <button id="openAdminBtn" class="secondary icon-btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>الإدارة</button>
+      <button id="logoutBtn" class="secondary icon-btn" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>خروج</button>
+    </div>
+  </header>
+
+  <section id="roleSelectScreen" class="hero-screen">
+    <div class="core" aria-hidden="true">
+      <span class="ticks"></span>
+      <span class="ring r1"></span>
+      <span class="ring r2"></span>
+      <span class="ring r3"></span>
+      <span class="nucleus"></span>
+    </div>
+    <p class="eyebrow">مدرسة الضبعة للتكنولوجيا النووية · الدفعة العاشرة</p>
+    <h1 class="hero-title">أهلاً بك في <span>ATOMERS</span></h1>
+    <p>اختر نوع الحساب للمتابعة</p>
+    <div class="role-grid">
+      <button type="button" id="goStudentBtn" class="role-card">
+        <span class="r-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
+        <span class="r-text">
+          <span class="r-title">طالب</span>
+          <span class="r-desc">بطاقتك، مواد الغد، الواجبات والتحديات</span>
+        </span>
+        <span class="r-go">ادخل<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></span>
+      </button>
+      <button type="button" id="goParentBtn" class="role-card">
+        <span class="r-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="r-text">
+          <span class="r-title">ولي أمر</span>
+          <span class="r-desc">الحضور اليومي، الطلبات والتواصل مع المدرسة</span>
+        </span>
+        <span class="r-go">ادخل<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="studentLoginScreen" class="panel auth-card" hidden>
+    <button type="button" class="secondary icon-btn back-to-role"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>رجوع للاختيار</button>
+    <div class="auth-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></div>
+    <h1>دخول الطالب</h1>
+    <p>أدخل اسم المستخدم والباسورد (الافتراضي <span class="pin-badge">1234</span>).</p>
+    <label for="loginUsername">اسم المستخدم / كود الطالب</label>
+    <input id="loginUsername" placeholder="atomer1 أو 1" dir="ltr" autocomplete="username">
+    <label for="loginStudentPass">باسورد الطالب (4 أرقام)</label>
+    <input id="loginStudentPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" dir="ltr" autocomplete="current-password">
+    <button id="studentLoginBtn">دخول لحسابي</button>
+    <div id="studentLoginMsg" class="notice bad" role="alert" hidden></div>
+  </section>
+
+  <section id="parentLoginScreen" class="panel auth-card" hidden>
+    <button type="button" class="secondary icon-btn back-to-role"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>رجوع للاختيار</button>
+    <div class="auth-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    <h1>دخول ولي الأمر</h1>
+    <p>أدخل كود الطالب وباسورد ولي الأمر (الافتراضي <span class="pin-badge">1234</span>).</p>
+    <label for="parentStudentKey">كود الطالب</label>
+    <input id="parentStudentKey" placeholder="atomer1 أو 1" dir="ltr" autocomplete="username">
+    <label for="parentPassInput">باسورد ولي الأمر</label>
+    <input id="parentPassInput" type="password" inputmode="numeric" placeholder="••••" dir="ltr" autocomplete="current-password">
+    <button id="parentLoginBtn">دخول بوابة ولي الأمر</button>
+    <div id="parentLoginMsg" class="notice bad" role="alert" hidden></div>
+  </section>
+
+  <section id="adminLoginScreen" class="panel auth-card" hidden>
+    <button type="button" class="secondary icon-btn back-to-role"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>رجوع</button>
+    <div class="auth-ico gold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <h1>دخول الإدارة</h1>
+    <p>أدخل باسورد الإدارة للوصول للوحة التحكم (الافتراضي <span class="pin-badge">1234</span>).</p>
+    <label for="adminPassInput">باسورد الإدارة</label>
+    <input id="adminPassInput" type="password" inputmode="numeric" placeholder="••••" dir="ltr">
+    <button id="adminLoginBtn" class="gold-btn">دخول الإدارة</button>
+    <div id="adminLoginMsg" class="notice bad" role="alert" hidden></div>
+  </section>
+
+  <!-- 5. بوابة ولي الأمر -->
+  <section id="parentPortal" hidden>
+    <div id="ptab-home" class="tab-pane">
+      <div id="attendanceHero" class="attendance-hero present">
+        <div>
+          <div class="sub" id="heroStudentLabel">الطالب</div>
+          <div class="status-title" id="heroStatusTitle">حضر المدرسة اليوم</div>
+          <p id="heroStatusSub" style="margin-top:3px;color:#e2e8f0;font-size:12.5px">آخر تحديث: اليوم</p>
+        </div>
+        <div class="status-icon" id="heroStatusIcon">✓</div>
+      </div>
+
+      <div class="panel">
+        <div class="between" style="margin-bottom:8px">
+          <h2 style="margin:0" id="tomorrowSubjectsHeading">مواد الغد فقط</h2>
+          <span class="pill" id="tomorrowDateBadge">غداً</span>
+        </div>
+        <div id="tomorrowSubjectsList" class="row"></div>
+      </div>
+
+      <div class="panel">
+        <div class="between" style="margin-bottom:10px">
+          <h2 style="margin:0">وجبات ومنيو الغد</h2>
+          <span class="pill" id="tomorrowMenuBadge">قائمة الغد</span>
+        </div>
+        <div class="grid-3" id="mealsMenuGrid"></div>
+      </div>
+    </div>
+
+    <div id="ptab-homework" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>سجل الواجبات</h2>
+        <div id="homeworkListParent"></div>
+      </div>
+    </div>
+
+    <div id="ptab-requests" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>طلب كتابي للمدير</h2>
+        <p style="margin-bottom:6px">أرسل طلب سفر أو استئذان ويظهر لك رد المدير (قبول / رفض) هنا:</p>
+        <div class="grid-2">
+          <div>
+            <label>نوع الطلب</label>
+            <select id="reqType">
+              <option value="طلب سفر أسبوعي">طلب سفر أسبوعي</option>
+              <option value="طلب استئذان خروج">طلب استئذان خروج</option>
+              <option value="إبلاغ بتأخير في العودة">إبلاغ بتأخير في العودة</option>
+              <option value="طلب خاص للمدير">طلب خاص للمدير</option>
+            </select>
+          </div>
+          <div>
+            <label>التاريخ المطلوب</label>
+            <input id="reqDate" type="date">
+          </div>
+        </div>
+        <label>نص الطلب</label>
+        <textarea id="reqMessage" rows="3" placeholder="اكتب تفاصيل الطلب والسبب..."></textarea>
+        <button id="sendRequestBtn" class="gold-btn full-mobile" style="margin-top:12px">إرسال الطلب للمدير</button>
+        <div id="reqFeedback" class="notice good" hidden></div>
+      </div>
+
+      <div class="panel">
+        <h2>طلباتي السابقة ورد المدير</h2>
+        <div id="myRequestsList"></div>
+      </div>
+    </div>
+
+    <div id="ptab-contact" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>أرقام المدرسين والمشرفين</h2>
+        <div id="contactsGridParent" class="grid-2"></div>
+      </div>
+
+      <div class="panel">
+        <h2>صندوق الاقتراحات</h2>
+        <label>عنوان الاقتراح</label>
+        <input id="sugTitle" placeholder="مثال: المطعم / الدراسة / الأنشطة">
+        <label>التفاصيل</label>
+        <textarea id="sugBody" rows="3" placeholder="اكتب اقتراحك أو ملاحظتك هنا..."></textarea>
+        <button id="sendSuggestionBtn" class="full-mobile" style="margin-top:12px">إرسال الاقتراح</button>
+        <div id="sugFeedback" class="notice good" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. بوابة الطالب التفاعلية -->
+  <section id="studentPortal" hidden>
+    <!-- تبويب الطالب 1: بطاقتي -->
+    <div id="stab-card" class="tab-pane">
+      <div class="student-grid">
+        <div class="id-card">
+          <span class="id-card-badge">بطاقة هوية الدفعة العاشرة</span>
+          <h2 id="stCardName" style="font-size:22px;margin:4px 0">اسم الطالب</h2>
+          <p id="stCardClass" style="color:var(--gold-soft);font-weight:700">الفرقة الأولى — أولى أول</p>
+
+          <div class="qr-wrap">
+            <div id="studentQrBox"></div>
+          </div>
+
+          <div class="cred-box">
+            <div>Username: <span id="stCardUser" class="mono">atomer1</span></div>
+            <div style="margin-top:4px">كود الطالب: <b id="stCardId" style="color:var(--gold)">1</b></div>
+          </div>
+
+          <button id="downloadQrBtn" class="gold-btn" style="width:100%;margin-top:12px">تحميل بطاقة QR كصورة</button>
+        </div>
+
+        <div>
+          <div class="countdown-box">
+            <div>
+              <strong style="color:#fff;font-size:15px;display:block" id="nextEventTitle">الموعد القادم</strong>
+              <small style="color:var(--silver)" id="nextEventSub">جاري حساب الوقت المتبقي...</small>
+            </div>
+            <div class="timer-digits" id="countdownTimer">00:00:00</div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0">
+            <h2>رسالة اليوم للدفعة</h2>
+            <div class="quote-box" id="dailyQuoteBox"></div>
+            <div id="batchAnnouncementBox" class="notice" style="margin:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- تبويب الطالب 2: الغد والواجبات -->
+    <div id="stab-tomorrow" class="tab-pane" hidden>
+      <div class="panel">
+        <div class="between" style="margin-bottom:8px">
+          <h2 style="margin:0">مواد الغد</h2>
+          <span class="pill" id="studentTomorrowDate">غداً</span>
+        </div>
+        <div id="studentTomorrowSubjectsList" class="row"></div>
+      </div>
+
+      <div class="panel">
+        <h2>وجبات ومنيو الغد</h2>
+        <div class="grid-3" id="studentMealsMenuGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>سجل الواجبات</h2>
+        <div id="studentHomeworkList"></div>
+      </div>
+    </div>
+
+    <!-- تبويب الطالب 3: التصويت -->
+    <div id="stab-poll" class="tab-pane" hidden>
+      <div class="panel">
+        <div class="between">
+          <h2 style="margin:0">تصويت الدفعة السريع</h2>
+          <span class="pill" id="pollTotalVotes">0 صوت</span>
+        </div>
+        <p id="pollQuestionText" style="margin-top:6px;color:#fff;font-weight:700"></p>
+        <div id="pollOptionsContainer"></div>
+      </div>
+    </div>
+
+    <!-- تبويب الطالب 4: التحدي -->
+    <div id="stab-trivia" class="tab-pane" hidden>
+      <div class="panel">
+        <div class="between">
+          <h2 style="margin:0">تحدي سريع في وقت الراحة</h2>
+          <button type="button" id="newTriviaBtn" class="secondary" style="padding:6px 11px;font-size:12px;min-height:36px">سؤال آخر ↻</button>
+        </div>
+        <p id="triviaQuestion" style="margin:8px 0;color:#fff;font-weight:700"></p>
+        <div id="triviaChoices" class="row"></div>
+        <div id="triviaFeedback" style="margin-top:8px;font-size:13px;font-weight:700"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. لوحة تحكم الإدارة -->
+  <section id="adminPortal" hidden>
+    <div class="panel">
+      <h1>لوحة تحكم الإدارة</h1>
+      <div class="admin-subtabs" id="adminSubtabs">
+        <button type="button" class="secondary active" data-atab="atab-accounts">حسابات الطلاب</button>
+        <button type="button" class="secondary" data-atab="atab-requests">الطلبات</button>
+        <button type="button" class="secondary" data-atab="atab-attendance">الحضور</button>
+        <button type="button" class="secondary" data-atab="atab-tomorrow">الغد</button>
+        <button type="button" class="secondary" data-atab="atab-homework">الواجبات</button>
+        <button type="button" class="secondary" data-atab="atab-contacts">الأرقام</button>
+        <button type="button" class="secondary" data-atab="atab-suggestions">الاقتراحات</button>
+        <button type="button" class="secondary" data-atab="atab-settings">الباسوردات والإعلانات</button>
+      </div>
+      <div id="adminNotice" class="notice good" hidden></div>
+
+      <!-- تبويب حسابات الطلاب -->
+      <div id="atab-accounts" class="admin-pane">
+        <div class="between" style="margin-bottom:10px">
+          <div>
+            <h2 style="margin:0">إدارة حسابات الطلاب (Username + باسورد 4 أرقام)</h2>
+            <p>التسلسل يعمل تلقائيًا (<span class="mono">atomer1</span>, <span class="mono">atomer2</span>...).</p>
+          </div>
+          <div class="row">
+            <button id="exportAccountsExcel" class="gold-btn">تصدير Excel</button>
+            <button id="regenAllPinsBtn" class="danger-btn">تجديد كل الباسوردات</button>
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-mini"><b id="statTotalStudents">0</b><span>إجمالي الطلاب المسجلين</span></div>
+          <div class="stat-mini"><b id="statNextUsername" class="mono" style="font-size:19px">atomer241</b><span>الـ Username القادم</span></div>
+          <div class="stat-mini"><b id="statPollVotes">0</b><span>مشاركات التصويت</span></div>
+        </div>
+
+        <h2>إضافة طالب جديد</h2>
+        <div class="row">
+          <input id="addStudentName" placeholder="اسم الطالب الرباعي" style="flex:2;min-width:200px">
+          <select id="addStudentGrade" style="flex:1;min-width:140px">
+            <option value="1">الفرقة الأولى</option>
+            <option value="2">الفرقة الثانية</option>
+            <option value="3">الفرقة الثالثة</option>
+            <option value="4">الفرقة الرابعة</option>
+            <option value="5">الفرقة الخامسة</option>
+          </select>
+          <select id="addStudentClass" style="flex:1;min-width:140px">
+            <option value="1">أولى أول / إلكترونيات</option>
+            <option value="2">أولى تاني / كهرباء</option>
+            <option value="3">أولى تالت / ميكانيكا</option>
+          </select>
+          <button id="addSingleStudentBtn">إضافة</button>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <label class="file-label">استيراد أسماء Excel / CSV
+            <input type="file" id="importNamesFile" accept=".xlsx,.xls,.csv">
+          </label>
+          <button id="addBulkPromptBtn" class="secondary">إضافة عدة أسماء دفعة واحدة</button>
+        </div>
+        <div id="bulkBox" hidden style="margin-top:10px">
+          <textarea id="bulkNamesTextarea" rows="4" placeholder="اكتب كل اسم طالب في سطر منفصل..."></textarea>
+          <button id="confirmBulkAddBtn" style="margin-top:8px">تأكيد إضافة القائمة</button>
+        </div>
+
+        <div class="between" style="margin:16px 0 10px">
+          <h2 style="margin:0">قائمة حسابات الطلاب</h2>
+          <input id="searchAccountsInput" placeholder="ابحث بالاسم أو atomer..." style="max-width:280px">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>الباسورد</th>
+                <th>اسم الطالب</th>
+                <th>الفرقة / الفصل</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب الطلبات -->
+      <div id="atab-requests" class="admin-pane" hidden>
+        <h2>طلبات أولياء الأمور</h2>
+        <div id="adminRequestsList"></div>
+      </div>
+
+      <!-- تبويب الحضور -->
+      <div id="atab-attendance" class="admin-pane" hidden>
+        <h2>تحديد حالة حضور الطالب اليوم</h2>
+        <input id="attStudentKey" placeholder="كود الطالب (atomer1 أو 1)" dir="ltr" style="margin-bottom:10px">
+        <div class="grid-2">
+          <button type="button" class="accept-btn" id="markPresentBtn">حضر اليوم</button>
+          <button type="button" class="reject-btn" id="markAbsentBtn">غائب اليوم</button>
+        </div>
+        <div id="adminAttendanceList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- تبويب الغد -->
+      <div id="atab-tomorrow" class="admin-pane" hidden>
+        <h2>مواد بكرة فقط</h2>
+        <input id="editTomorrowSubjects" placeholder="رياضيات, فيزياء, لغة إنجليزية">
+        <label style="margin-top:14px">مواعيد ومنيو الغد</label>
+        <div class="grid-3">
+          <div>
+            <label>الفطار</label>
+            <input id="editBreakfastTime" placeholder="06:30 – 07:30" dir="ltr" style="margin-bottom:6px">
+            <textarea id="editBreakfastMenu" rows="2" placeholder="أصناف فطار الغد..."></textarea>
+          </div>
+          <div>
+            <label>الغداء</label>
+            <input id="editLunchTime" placeholder="15:00 – 16:30" dir="ltr" style="margin-bottom:6px">
+            <textarea id="editLunchMenu" rows="2" placeholder="أصناف غداء الغد..."></textarea>
+          </div>
+          <div>
+            <label>العشاء</label>
+            <input id="editDinnerTime" placeholder="20:00 – 21:00" dir="ltr" style="margin-bottom:6px">
+            <textarea id="editDinnerMenu" rows="2" placeholder="أصناف عشاء الغد..."></textarea>
+          </div>
+        </div>
+        <button id="saveTomorrowBtn" class="gold-btn full-mobile" style="margin-top:12px">حفظ بيانات الغد</button>
+      </div>
+
+      <!-- تبويب الواجبات -->
+      <div id="atab-homework" class="admin-pane" hidden>
+        <h2>إضافة واجب</h2>
+        <div class="grid-2">
+          <input id="hwSubject" placeholder="المادة">
+          <input id="hwDue" type="date">
+        </div>
+        <textarea id="hwDesc" rows="2" placeholder="تفاصيل الواجب..." style="margin-top:8px"></textarea>
+        <button id="addHomeworkBtn" class="full-mobile" style="margin-top:10px">إضافة الواجب</button>
+        <div id="adminHomeworkList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- تبويب الأرقام -->
+      <div id="atab-contacts" class="admin-pane" hidden>
+        <h2>إضافة مدرس أو مشرف</h2>
+        <div class="grid-2">
+          <input id="cName" placeholder="الاسم">
+          <input id="cRole" placeholder="الدور / المادة">
+        </div>
+        <div class="grid-2" style="margin-top:8px">
+          <input id="cPhone" placeholder="واتساب (2010xxxxxxxx)" dir="ltr">
+          <input id="cHours" placeholder="مواعيد التواصل">
+        </div>
+        <button id="addContactBtn" class="full-mobile" style="margin-top:10px">إضافة جهة تواصل</button>
+        <div id="adminContactsList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- تبويب الاقتراحات -->
+      <div id="atab-suggestions" class="admin-pane" hidden>
+        <h2>صندوق الاقتراحات</h2>
+        <div id="adminSuggestionsList"></div>
+      </div>
+
+      <!-- تبويب الإعدادات والباسوردات -->
+      <div id="atab-settings" class="admin-pane" hidden>
+        <h2>إعلان الدفعة والتصويت</h2>
+        <label>رسالة لوحة الإعلانات للطلاب</label>
+        <input id="adminAnnouncementInput" placeholder="اكتب إعلانًا أو تهنئة تظهر لكل الطلاب...">
+        <label>سؤال التصويت السريع</label>
+        <input id="adminPollQuestionInput" placeholder="مثال: تحبوا نشاط الأسبوع الجاي يكون إيه؟">
+        <div class="row" style="margin-top:6px">
+          <input id="adminPollOpt1" placeholder="الخيار الأول" style="flex:1">
+          <input id="adminPollOpt2" placeholder="الخيار الثاني" style="flex:1">
+          <input id="adminPollOpt3" placeholder="الخيار الثالث (اختياري)" style="flex:1">
+        </div>
+        <button id="saveCommunityBtn" class="gold-btn" style="margin-top:12px">حفظ الإعلان والتصويت</button>
+
+        <h2 style="margin-top:22px">تغيير باسورد ولي الأمر وباسورد الإدارة</h2>
+        <div class="grid-2">
+          <div>
+            <label>باسورد دخول ولي الأمر الحالي: <span class="pin-badge" id="currentParentPinBadge">1234</span></label>
+            <div class="row">
+              <input id="newParentPinInput" type="password" inputmode="numeric" placeholder="باسورد جديد لولي الأمر" dir="ltr" style="flex:1">
+              <button id="saveParentPinBtn" class="secondary">تحديث باسورد ولي الأمر</button>
+            </div>
+          </div>
+          <div>
+            <label>تغيير باسورد الإدارة (الافتراضي 1234)</label>
+            <div class="row">
+              <input id="newAdminPinInput" type="password" inputmode="numeric" placeholder="باسورد جديد للإدارة" dir="ltr" style="flex:1">
+              <button id="saveAdminPinBtn" class="secondary">تحديث باسورد الإدارة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav id="parentBottomNav" class="bottom-nav" aria-label="تنقل ولي الأمر" hidden>
+  <button type="button" class="bnav-btn active" data-ptab="ptab-home"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>الرئيسية</span></button>
+  <button type="button" class="bnav-btn" data-ptab="ptab-homework"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></span><span>الواجبات</span></button>
+  <button type="button" class="bnav-btn" data-ptab="ptab-requests"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>الطلبات</span></button>
+  <button type="button" class="bnav-btn" data-ptab="ptab-contact"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>التواصل</span></button>
+</nav>
+
+<nav id="studentBottomNav" class="bottom-nav" aria-label="تنقل الطالب" hidden>
+  <button type="button" class="bnav-btn active" data-stab="stab-card"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h3"/></svg></span><span>بطاقتي</span></button>
+  <button type="button" class="bnav-btn" data-stab="stab-tomorrow"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><span>الغد والواجبات</span></button>
+  <button type="button" class="bnav-btn" data-stab="stab-poll"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></span><span>التصويت</span></button>
+  <button type="button" class="bnav-btn" data-stab="stab-trivia"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span>التحدي</span></button>
+</nav>
+
+<script>
+const CLOUD_URL = "https://zaki-3e902-default-rtdb.europe-west1.firebasedatabase.app";
+const CLOUD_NODE = "atomers_hub_combined_v1";
+const LOCAL_KEY = "atomers_hub_combined_local_v1";
+
+const DAILY_QUOTES = [
+  "«وَمَن يَتَهَيَّب صُعودَ الجِبالِ .. يَعِش أَبَدَ الدَّهرِ بَينَ الحُفَر» — بالتوفيق يا أبطال الدفعة العاشرة ⚛",
+  "كل خطوة بتتعب فيها النهاردة في الضبعة بتبني مهندس نووي قد الدنيا بكرة 🚀",
+  "الالتزام والروح الحلوة هما سر تميز الدفعة العاشرة دايمًا ✨",
+  "فخورين بيكم وبمجهودكم.. استمروا بنفس الحماس والتركيز 💡",
+  "النجاح مش صدفة، النجاح عادة بتبدأ من تنظيم يومك والتزامك ⚛"
+];
+
+const TRIVIA_BANK = [
+  { q: "ما هو العنصر الأساسي المستخدم كوقود في مفاعلات الطاقة النووية مثل الضبعة؟", opts: ["اليورانيوم-235", "الهيليوم-4", "الليثيوم-7"], ans: 0 },
+  { q: "ما وظيفة المهدئ (Moderator) داخل قلب المفاعل النووي؟", opts: ["تسريع النيوترونات", "إبطاء النيوترونات السريعة", "تبريد التوربينة"], ans: 1 },
+  { q: "ما اسم المفاعلات المستخدمة في محطة الضبعة النووية؟", opts: ["VVER-1200", "CANDU-6", "RBMK-1000"], ans: 0 },
+  { q: "أي جسيم يحمل شحنة موجبة داخل نواة الذرة؟", opts: ["الإلكترون", "النيوترون", "البروتون"], ans: 2 },
+  { q: "ما وحدة قياس النشاط الإشعاعي في النظام الدولي (SI)؟", opts: ["البكريل (Bq)", "التسلا (T)", "الواط (W)"], ans: 0 }
+];
+
+const DEFAULT_DB = {
+  adminPin: "1234",
+  parentPin: "1234",
+  nextSeq: 241,
+  students: {},
+  attendance: {
+    "atomer1": { status: "present", updatedAt: "اليوم" }
+  },
+  tomorrowSubjects: ["الفيزياء", "الرياضيات", "اللغة الإنجليزية", "مبادئ التكنولوجيا النووية"],
+  meals: {
+    breakfast: { name: "الفطار", time: "06:30 – 07:30", menu: "فول بالزيت الحار، جبن أبيض، بيض مسلوق، خبز طازج، شاي" },
+    lunch:     { name: "الغداء", time: "15:00 – 16:30", menu: "فراخ مشوية، أرز بالشعرية، خضار سوتيه، سلطة خضراء" },
+    dinner:    { name: "العشاء", time: "20:00 – 21:00", menu: "جبن رومي، زبادي، مربى، حلاوة طحينية، خبز، فاكهة" }
+  },
+  homeworks: [
+    { id: "hw1", subject: "الفيزياء", desc: "حل مسائل الفصل الثاني ص 42 رقم 1 إلى 5", due: "غداً" },
+    { id: "hw2", subject: "اللغة الإنجليزية", desc: "كتابة فقرة من 100 كلمة عن الطاقة النووية السلمية", due: "غداً" }
+  ],
+  contacts: [
+    { id: "c1", name: "أ. محمد عبد الله", role: "مشرف السكن الداخلي", phone: "201000000001", hours: "يومياً 4:00 م – 9:00 م" },
+    { id: "c2", name: "أ. أحمد سعيد", role: "مدرس الفيزياء", phone: "201000000002", hours: "يومياً 5:00 م – 8:00 م" }
+  ],
+  requests: [],
+  suggestions: [],
+  announcement: "أهلاً بكل طلاب الدفعة العاشرة في بوابة ATOMERS! نتمنى لكم أسبوعًا دراسيًا موفقًا ومليئًا بالإنجازات ⚛",
+  poll: {
+    question: "إيه أكتر نشاط تحبوا نركز عليه في وقت الراحة الأسبوع ده؟",
+    options: ["دوري كرة قدم / ملاكمة", "مسابقة برمجة وروبوتات", "أمسية شعرية وثقافية"],
+    votes: [0, 0, 0],
+    voters: {}
+  }
+};
+
+let db = structuredClone(DEFAULT_DB);
+let currentUser = null;
+let currentTrivia = null;
+
+const $ = id => document.getElementById(id);
+
+function normalizeKey(raw) {
+  const k = String(raw || "").trim().toLowerCase();
+  if (/^\d+$/.test(k)) return `atomer${k}`;
+  return k;
+}
+
+function generateRandom4DigitPin() {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function generateInitial240Students() {
+  const map = {};
+  for (let i = 1; i <= 240; i++) {
+    const uname = `atomer${i}`;
+    map[uname] = {
+      seq: i,
+      username: uname,
+      password: "1234",
+      name: `طالب الضبعة ${i}`,
+      grade: "1",
+      classNum: String(((i - 1) % 3) + 1)
+    };
+  }
+  return map;
+}
+
+function getDivisionName(grade, cls) {
+  if (String(grade) === "1") {
+    return cls === "1" ? "أولى أول" : cls === "2" ? "أولى تاني" : "أولى تالت";
+  }
+  return cls === "1" ? "إلكترونيات" : cls === "2" ? "كهرباء" : "ميكانيكا";
+}
+
+function getTomorrowArabicLabel() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  return { name: days[d.getDay()], iso: d.toISOString().slice(0,10) };
+}
+
+function setCloudBadge(ok, text) {
+  const b = $("cloudBadge");
+  b.textContent = text;
+  b.className = "pill " + (ok ? "online" : "offline");
+}
+
+function showAdminNotice(msg, type = "good") {
+  const el = $("adminNotice");
+  el.hidden = false;
+  el.className = "notice " + type;
+  el.textContent = msg;
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+async function saveDb() {
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+  try {
+    const res = await fetch(`${CLOUD_URL}/${CLOUD_NODE}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+    if (res.ok) setCloudBadge(true, "متصل ●");
+  } catch {
+    setCloudBadge(false, "محلي");
+  }
+}
+
+async function loadDb() {
+  const cached = localStorage.getItem(LOCAL_KEY);
+  if (cached) {
+    try { db = { ...structuredClone(DEFAULT_DB), ...JSON.parse(cached) }; } catch {}
+  }
+
+  try {
+    const res = await fetch(`${CLOUD_URL}/${CLOUD_NODE}.json?t=${Date.now()}`);
+    if (res.ok) {
+      const remote = await res.json();
+      if (remote && typeof remote === "object") {
+        db = { ...structuredClone(DEFAULT_DB), ...remote };
+        if (!db.students || Object.keys(db.students).length === 0) {
+          db.students = generateInitial240Students();
+          db.nextSeq = 241;
+          await saveDb();
+        } else {
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+        }
+        setCloudBadge(true, "متصل ●");
+        return;
+      }
+    }
+  } catch {
+    setCloudBadge(false, "محلي");
+  }
+
+  if (!db.students || Object.keys(db.students).length === 0) {
+    db.students = generateInitial240Students();
+    db.nextSeq = 241;
+    await saveDb();
+  }
+}
+
+/* ===== التنقل بين شاشات الاختيار والدخول المنفصلة ===== */
+function hideAllScreens() {
+  ["roleSelectScreen", "studentLoginScreen", "parentLoginScreen", "adminLoginScreen",
+   "parentPortal", "studentPortal", "adminPortal", "parentBottomNav", "studentBottomNav"].forEach(id => {
+    const el = $(id);
+    if (el) el.hidden = true;
+  });
+  ["studentLoginMsg", "parentLoginMsg", "adminLoginMsg"].forEach(id => {
+    const el = $(id);
+    if (el) el.hidden = true;
+  });
+  document.body.classList.add("no-bottom-nav");
+}
+
+function showRoleHome() {
+  hideAllScreens();
+  $("roleSelectScreen").hidden = false;
+  $("openAdminBtn").hidden = false;
+  $("logoutBtn").hidden = true;
+}
+
+$("goStudentBtn").onclick = () => {
+  hideAllScreens();
+  $("studentLoginScreen").hidden = false;
+};
+
+$("goParentBtn").onclick = () => {
+  hideAllScreens();
+  $("parentLoginScreen").hidden = false;
+};
+
+$("openAdminBtn").onclick = () => {
+  hideAllScreens();
+  $("adminLoginScreen").hidden = false;
+};
+
+document.querySelectorAll(".back-to-role").forEach(btn => {
+  btn.onclick = showRoleHome;
+});
+
+// دخول الطالب (الباسورد الموحد حالياً 1234)
+$("studentLoginBtn").onclick = () => {
+  const uname = normalizeKey($("loginUsername").value);
+  const pass = $("loginStudentPass").value.trim();
+  const msg = $("studentLoginMsg");
+  msg.hidden = true;
+
+  if (!uname || !pass) {
+    msg.textContent = "أدخل اسم المستخدم والباسورد.";
+    msg.hidden = false;
+    return;
+  }
+  const st = db.students?.[uname];
+  if (!st || (pass !== "1234" && String(st.password) !== pass)) {
+    msg.textContent = "اسم المستخدم أو باسورد الطالب غير صحيح.";
+    msg.hidden = false;
+    return;
+  }
+
+  currentUser = { role: "student", key: uname };
+  hideAllScreens();
+  $("studentPortal").hidden = false;
+  $("studentBottomNav").hidden = false;
+  $("openAdminBtn").hidden = true;
+  $("logoutBtn").hidden = false;
+  document.body.classList.remove("no-bottom-nav");
+  renderStudentPortal();
+};
+
+// دخول ولي الأمر (الباسورد الموحد حالياً 1234)
+$("parentLoginBtn").onclick = () => {
+  const k = normalizeKey($("parentStudentKey").value);
+  const pass = $("parentPassInput").value.trim();
+  const msg = $("parentLoginMsg");
+  msg.hidden = true;
+
+  if (!k || !pass) {
+    msg.textContent = "أدخل كود الطالب وباسورد ولي الأمر.";
+    msg.hidden = false;
+    return;
+  }
+  if (pass !== "1234" && pass !== String(db.parentPin || "1234")) {
+    msg.textContent = "باسورد ولي الأمر غير صحيح.";
+    msg.hidden = false;
+    return;
+  }
+
+  currentUser = { role: "parent", key: k };
+  hideAllScreens();
+  $("parentPortal").hidden = false;
+  $("parentBottomNav").hidden = false;
+  $("openAdminBtn").hidden = true;
+  $("logoutBtn").hidden = false;
+  document.body.classList.remove("no-bottom-nav");
+  $("reqDate").value = getTomorrowArabicLabel().iso;
+  renderParentPortal();
+};
+
+// دخول الإدارة (الباسورد الموحد حالياً 1234)
+$("adminLoginBtn").onclick = () => {
+  const pass = $("adminPassInput").value.trim();
+  const msg = $("adminLoginMsg");
+  msg.hidden = true;
+
+  if (pass !== "1234" && pass !== String(db.adminPin || "1234")) {
+    msg.textContent = "باسورد الإدارة غير صحيح.";
+    msg.hidden = false;
+    return;
+  }
+
+  currentUser = { role: "admin" };
+  hideAllScreens();
+  $("adminPortal").hidden = false;
+  $("openAdminBtn").hidden = true;
+  $("logoutBtn").hidden = false;
+  renderAdminPortal();
+};
+
+// تسجيل الخروج
+$("logoutBtn").onclick = () => {
+  currentUser = null;
+  $("parentPassInput").value = "";
+  $("loginStudentPass").value = "";
+  $("adminPassInput").value = "";
+  showRoleHome();
+};
+
+/* ===== شريط التنقل السفلي لولي الأمر ===== */
+document.querySelectorAll("#parentBottomNav .bnav-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#parentBottomNav .bnav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll("#parentPortal .tab-pane").forEach(p => p.hidden = p.id !== btn.dataset.ptab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+});
+
+/* ===== شريط التنقل السفلي للطالب ===== */
+document.querySelectorAll("#studentBottomNav .bnav-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#studentBottomNav .bnav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll("#studentPortal .tab-pane").forEach(p => p.hidden = p.id !== btn.dataset.stab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+});
+
+/* ===== واجهة ولي الأمر ===== */
+function renderParentPortal() {
+  const studentKey = currentUser.key;
+  const stObj = db.students?.[studentKey];
+  const att = db.attendance?.[studentKey] || { status: "present", updatedAt: "اليوم" };
+  const isPresent = att.status !== "absent";
+
+  $("attendanceHero").className = "attendance-hero " + (isPresent ? "present" : "absent");
+  $("heroStudentLabel").textContent = stObj ? `الطالب: ${stObj.name} (${studentKey})` : `متابعة الطالب: ${studentKey}`;
+  $("heroStatusTitle").textContent = isPresent ? "حضر المدرسة اليوم" : "غائب من المدرسة اليوم";
+  $("heroStatusSub").textContent = `آخر تحديث: ${att.updatedAt || "اليوم"}`;
+  $("heroStatusIcon").textContent = isPresent ? "✓" : "✕";
+
+  const tom = getTomorrowArabicLabel();
+  $("tomorrowSubjectsHeading").textContent = `مواد غداً (${tom.name})`;
+  $("tomorrowDateBadge").textContent = tom.iso;
+  $("tomorrowSubjectsList").innerHTML = (db.tomorrowSubjects || []).length
+    ? db.tomorrowSubjects.map(s => `<span class="subject-chip">${esc(s)}</span>`).join("")
+    : `<p>لم تُضف مواد الغد بعد.</p>`;
+
+  $("tomorrowMenuBadge").textContent = `منيو ${tom.name}`;
+  const meals = db.meals || DEFAULT_DB.meals;
+  $("mealsMenuGrid").innerHTML = ["breakfast","lunch","dinner"].map(k => {
+    const m = meals[k] || DEFAULT_DB.meals[k];
+    return `
+      <div class="meal-card">
+        <div class="meal-head">
+          <strong>${esc(m.name)}</strong>
+          <span class="meal-time">${esc(m.time)}</span>
+        </div>
+        <div class="meal-menu"><b>غداً:</b> ${esc(m.menu)}</div>
+      </div>
+    `;
+  }).join("");
+
+  $("homeworkListParent").innerHTML = (db.homeworks || []).length
+    ? db.homeworks.map(hw => `
+        <div class="hw-item">
+          <div class="between">
+            <strong style="color:var(--gold-soft)">${esc(hw.subject)}</strong>
+            <span class="pill" style="font-size:11px">التسليم: ${esc(hw.due || "غير محدد")}</span>
+          </div>
+          <p style="color:#fff;margin-top:6px">${esc(hw.desc)}</p>
+        </div>
+      `).join("")
+    : `<p>لا توجد واجبات مسجلة حالياً.</p>`;
+
+  $("contactsGridParent").innerHTML = (db.contacts || []).map(c => {
+    const cleanPhone = String(c.phone || "").replace(/[^\d]/g, "");
+    return `
+      <div class="contact-card">
+        <strong style="color:#fff;font-size:16px;display:block">${esc(c.name)}</strong>
+        <div style="color:var(--gold-soft);font-size:13px;font-weight:700">${esc(c.role)}</div>
+        <small style="color:var(--silver);display:block;margin:4px 0 10px">المواعيد: ${esc(c.hours || "مفتوح")}</small>
+        <div class="row" style="flex-wrap:nowrap">
+          <a class="btn-link call-btn" href="tel:+${cleanPhone}">اتصال</a>
+          <a class="btn-link wa-btn" href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener">واتساب</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const myReqs = (db.requests || []).filter(r => r.studentKey === studentKey).reverse();
+  $("myRequestsList").innerHTML = myReqs.length
+    ? myReqs.map(r => {
+        const badgeText = r.status === "approved" ? "مقبول ✓" : r.status === "rejected" ? "مرفوض ✕" : "قيد المراجعة";
+        return `
+          <div class="req-card ${esc(r.status)}">
+            <div class="between">
+              <strong style="color:#fff;font-size:14px">${esc(r.type)}</strong>
+              <span class="badge ${esc(r.status)}">${badgeText}</span>
+            </div>
+            <small style="color:var(--cyan);display:block;margin:2px 0 6px">${esc(r.targetDate)}</small>
+            <p style="color:#e2e8f0">${esc(r.message)}</p>
+            ${r.adminReply ? `<div class="notice" style="margin:8px 0 0"><b>رد المدير:</b> ${esc(r.adminReply)}</div>` : ""}
+          </div>
+        `;
+      }).join("")
+    : `<p>لم تقم بإرسال أي طلبات بعد.</p>`;
+}
+
+$("sendRequestBtn").onclick = async () => {
+  const type = $("reqType").value;
+  const targetDate = $("reqDate").value || getTomorrowArabicLabel().iso;
+  const message = $("reqMessage").value.trim();
+  if (!message) return alert("اكتب نص الطلب للمدير أولاً.");
+  if (!db.requests) db.requests = [];
+  db.requests.push({
+    id: "req_" + Date.now(),
+    studentKey: currentUser.key,
+    type, targetDate, message,
+    status: "pending", adminReply: "",
+    createdAt: new Date().toLocaleString("ar-EG")
+  });
+  $("reqMessage").value = "";
+  $("reqFeedback").textContent = "✓ تم إرسال طلبك للمدير بنجاح.";
+  $("reqFeedback").hidden = false;
+  await saveDb();
+  renderParentPortal();
+};
+
+$("sendSuggestionBtn").onclick = async () => {
+  const title = $("sugTitle").value.trim();
+  const body = $("sugBody").value.trim();
+  if (!body) return alert("اكتب تفاصيل الاقتراح أولاً.");
+  if (!db.suggestions) db.suggestions = [];
+  db.suggestions.push({
+    id: "sug_" + Date.now(),
+    studentKey: currentUser.key,
+    title: title || "اقتراح عام",
+    body,
+    createdAt: new Date().toLocaleString("ar-EG")
+  });
+  $("sugTitle").value = "";
+  $("sugBody").value = "";
+  $("sugFeedback").textContent = "✓ تم إرسال اقتراحك للإدارة.";
+  $("sugFeedback").hidden = false;
+  await saveDb();
+};
+
+/* ===== واجهة الطالب ===== */
+function renderStudentPortal() {
+  const st = db.students[currentUser.key];
+  if (!st) return;
+
+  $("stCardName").textContent = st.name;
+  $("stCardClass").textContent = `الفرقة ${st.grade} — ${getDivisionName(st.grade, st.classNum)}`;
+  $("stCardUser").textContent = st.username;
+  $("stCardId").textContent = st.seq;
+
+  const qrBox = $("studentQrBox");
+  qrBox.innerHTML = "";
+  new QRCode(qrBox, {
+    text: `ATOMERS:${st.seq}`,
+    width: 170,
+    height: 170,
+    colorDark: "#040c1f",
+    colorLight: "#ffffff"
+  });
+
+  const quoteIdx = new Date().getDate() % DAILY_QUOTES.length;
+  $("dailyQuoteBox").textContent = DAILY_QUOTES[quoteIdx];
+  $("batchAnnouncementBox").textContent = db.announcement || "مرحبًا بك في بوابة ATOMERS!";
+
+  // مواد ووجبات وواجبات الغد داخل بوابة الطالب
+  const tom = getTomorrowArabicLabel();
+  $("studentTomorrowDate").textContent = `${tom.name} — ${tom.iso}`;
+  $("studentTomorrowSubjectsList").innerHTML = (db.tomorrowSubjects || []).length
+    ? db.tomorrowSubjects.map(s => `<span class="subject-chip">${esc(s)}</span>`).join("")
+    : `<p>لم تُضف مواد الغد بعد.</p>`;
+
+  const meals = db.meals || DEFAULT_DB.meals;
+  $("studentMealsMenuGrid").innerHTML = ["breakfast","lunch","dinner"].map(k => {
+    const m = meals[k] || DEFAULT_DB.meals[k];
+    return `
+      <div class="meal-card">
+        <div class="meal-head">
+          <strong>${esc(m.name)}</strong>
+          <span class="meal-time">${esc(m.time)}</span>
+        </div>
+        <div class="meal-menu"><b>غداً:</b> ${esc(m.menu)}</div>
+      </div>
+    `;
+  }).join("");
+
+  $("studentHomeworkList").innerHTML = (db.homeworks || []).length
+    ? db.homeworks.map(hw => `
+        <div class="hw-item">
+          <div class="between">
+            <strong style="color:var(--gold-soft)">${esc(hw.subject)}</strong>
+            <span class="pill" style="font-size:11px">التسليم: ${esc(hw.due || "غير محدد")}</span>
+          </div>
+          <p style="color:#fff;margin-top:6px">${esc(hw.desc)}</p>
+        </div>
+      `).join("")
+    : `<p>لا توجد واجبات مسجلة حالياً.</p>`;
+
+  renderPollForStudent();
+  loadRandomTrivia();
+}
+
+$("downloadQrBtn").onclick = () => {
+  const img = $("studentQrBox").querySelector("img") || $("studentQrBox").querySelector("canvas");
+  if (!img) return;
+  const url = img.tagName === "CANVAS" ? img.toDataURL("image/png") : img.src;
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${currentUser.key}_QR.png`;
+  a.click();
+};
+
+function renderPollForStudent() {
+  const poll = db.poll || { question: "", options: [], votes: [], voters: {} };
+  const total = (poll.votes || []).reduce((a, b) => a + Number(b || 0), 0);
+  const myVote = poll.voters?.[currentUser.key];
+
+  $("pollQuestionText").textContent = poll.question;
+  $("pollTotalVotes").textContent = `${total} صوت`;
+
+  $("pollOptionsContainer").innerHTML = (poll.options || []).filter(Boolean).map((opt, idx) => {
+    const vCount = Number(poll.votes?.[idx] || 0);
+    const pct = total > 0 ? Math.round((vCount / total) * 100) : 0;
+    const isVoted = myVote === idx;
+    return `
+      <button type="button" class="poll-option ${isVoted ? 'voted' : ''}" data-vote-idx="${idx}">
+        <span>${isVoted ? '✓ ' : ''}${esc(opt)}</span>
+        <b>${pct}% (${vCount})</b>
+      </button>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-vote-idx]").forEach(btn => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.voteIdx);
+      if (!db.poll.voters) db.poll.voters = {};
+      if (!db.poll.votes) db.poll.votes = [0, 0, 0];
+
+      const prev = db.poll.voters[currentUser.key];
+      if (prev !== undefined && db.poll.votes[prev] > 0) db.poll.votes[prev]--;
+      db.poll.voters[currentUser.key] = idx;
+      db.poll.votes[idx] = (db.poll.votes[idx] || 0) + 1;
+
+      renderPollForStudent();
+      await saveDb();
+    };
+  });
+}
+
+function loadRandomTrivia() {
+  currentTrivia = TRIVIA_BANK[Math.floor(Math.random() * TRIVIA_BANK.length)];
+  $("triviaQuestion").textContent = currentTrivia.q;
+  $("triviaFeedback").textContent = "";
+  $("triviaChoices").innerHTML = currentTrivia.opts.map((o, idx) =>
+    `<button type="button" class="secondary" data-trivia-opt="${idx}">${o}</button>`
+  ).join("");
+
+  document.querySelectorAll("[data-trivia-opt]").forEach(btn => {
+    btn.onclick = () => {
+      const chosen = Number(btn.dataset.triviaOpt);
+      if (chosen === currentTrivia.ans) {
+        $("triviaFeedback").style.color = "#8ef5b5";
+        $("triviaFeedback").textContent = "إجابة صحيحة يا بطل!";
+      } else {
+        $("triviaFeedback").style.color = "#ffa5ad";
+        $("triviaFeedback").textContent = `الإجابة الصحيحة هي: ${currentTrivia.opts[currentTrivia.ans]}`;
+      }
+    };
+  });
+}
+$("newTriviaBtn").onclick = loadRandomTrivia;
+
+function updateCountdown() {
+  const now = new Date();
+  const isWeekend = now.getDay() === 5 || now.getDay() === 6;
+  const schedule = isWeekend
+    ? [
+        { name: "طابور الصباح", h: 7, m: 30 },
+        { name: "وجبة الفطار", h: 9, m: 0 },
+        { name: "وجبة الغداء", h: 14, m: 0 },
+        { name: "وجبة العشاء", h: 20, m: 0 }
+      ]
+    : [
+        { name: "وجبة الفطار", h: 6, m: 30 },
+        { name: "طابور الصباح", h: 7, m: 30 },
+        { name: "وجبة الغداء", h: 15, m: 0 },
+        { name: "وجبة العشاء", h: 20, m: 0 }
+      ];
+
+  let next = null;
+  for (const ev of schedule) {
+    const target = new Date(now);
+    target.setHours(ev.h, ev.m, 0, 0);
+    if (target > now) { next = { name: ev.name, target }; break; }
+  }
+  if (!next) {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(6, 30, 0, 0);
+    next = { name: "فطار الغد", target: tomorrow };
+  }
+
+  const diff = Math.max(0, Math.floor((next.target - now) / 1000));
+  const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+  const ss = String(diff % 60).padStart(2, "0");
+
+  $("nextEventTitle").textContent = `القادم: ${next.name}`;
+  $("nextEventSub").textContent = `الموعد الساعة ${String(next.target.getHours()).padStart(2,"0")}:${String(next.target.getMinutes()).padStart(2,"0")}`;
+  $("countdownTimer").textContent = `${hh}:${mm}:${ss}`;
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+/* ===== لوحة تحكم الإدارة ===== */
+document.querySelectorAll("#adminSubtabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#adminSubtabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".admin-pane").forEach(p => p.hidden = p.id !== btn.dataset.atab);
+  };
+});
+
+function sortedStudents() {
+  return Object.values(db.students || {}).sort((a, b) => Number(a.seq) - Number(b.seq));
+}
+
+function renderAdminPortal() {
+  const list = sortedStudents();
+  const maxSeq = list.reduce((m, s) => Math.max(m, Number(s.seq || 0)), 0);
+  db.nextSeq = Math.max(db.nextSeq || 241, maxSeq + 1);
+
+  $("statTotalStudents").textContent = list.length;
+  $("statNextUsername").textContent = `atomer${db.nextSeq}`;
+  const totalVotes = (db.poll?.votes || []).reduce((a, b) => a + Number(b || 0), 0);
+  $("statPollVotes").textContent = totalVotes;
+
+  $("currentParentPinBadge").textContent = db.parentPin || "1234";
+  $("adminAnnouncementInput").value = db.announcement || "";
+  $("adminPollQuestionInput").value = db.poll?.question || "";
+  $("adminPollOpt1").value = db.poll?.options?.[0] || "";
+  $("adminPollOpt2").value = db.poll?.options?.[1] || "";
+  $("adminPollOpt3").value = db.poll?.options?.[2] || "";
+
+  renderAccountsTable();
+
+  const reqs = (db.requests || []).slice().reverse();
+  $("adminRequestsList").innerHTML = reqs.length
+    ? reqs.map(r => `
+        <div class="req-card ${esc(r.status)}">
+          <div class="between">
+            <strong style="color:var(--gold-soft);font-size:14px">${esc(r.studentKey)} — ${esc(r.type)}</strong>
+            <span class="badge ${esc(r.status)}">${r.status === "approved" ? "مقبول ✓" : r.status === "rejected" ? "مرفوض ✕" : "بانتظار القرار"}</span>
+          </div>
+          <small style="color:var(--cyan)">${esc(r.targetDate)}</small>
+          <p style="color:#fff;margin:6px 0">${esc(r.message)}</p>
+          <input id="reply_${r.id}" placeholder="رد أو ملاحظة المدير (اختياري)" value="${esc(r.adminReply || "")}" style="margin:6px 0 10px">
+          <div class="grid-2">
+            <button type="button" class="accept-btn" data-req-action="approved" data-req-id="${r.id}">✓ قبول</button>
+            <button type="button" class="reject-btn" data-req-action="rejected" data-req-id="${r.id}">✕ رفض</button>
+          </div>
+        </div>
+      `).join("")
+    : `<p>لا توجد طلبات حالياً.</p>`;
+
+  document.querySelectorAll("[data-req-action]").forEach(btn => {
+    btn.onclick = async () => {
+      const target = (db.requests || []).find(x => x.id === btn.dataset.reqId);
+      if (!target) return;
+      target.status = btn.dataset.reqAction;
+      target.adminReply = ($(`reply_${target.id}`)?.value || "").trim();
+      await saveDb();
+      renderAdminPortal();
+      showAdminNotice(target.status === "approved" ? "✓ تم قبول الطلب." : "تم رفض الطلب.");
+    };
+  });
+
+  $("adminAttendanceList").innerHTML = Object.entries(db.attendance || {}).map(([k, v]) => `
+    <div class="between" style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)">
+      <span><b>${esc(k)}</b> <small style="color:var(--silver)">(${esc(v.updatedAt)})</small></span>
+      <span class="badge ${v.status === 'absent' ? 'rejected' : 'approved'}">${v.status === 'absent' ? 'غائب' : 'حضر ✓'}</span>
+    </div>
+  `).join("");
+
+  $("editTomorrowSubjects").value = (db.tomorrowSubjects || []).join(", ");
+  const m = db.meals || DEFAULT_DB.meals;
+  $("editBreakfastTime").value = m.breakfast.time; $("editBreakfastMenu").value = m.breakfast.menu;
+  $("editLunchTime").value = m.lunch.time; $("editLunchMenu").value = m.lunch.menu;
+  $("editDinnerTime").value = m.dinner.time; $("editDinnerMenu").value = m.dinner.menu;
+
+  $("adminHomeworkList").innerHTML = (db.homeworks || []).map(hw => `
+    <div class="hw-item between">
+      <div style="flex:1"><b>${esc(hw.subject)}</b> (${esc(hw.due)}) — ${esc(hw.desc)}</div>
+      <button type="button" class="reject-btn icon-btn" data-del-hw="${hw.id}">حذف</button>
+    </div>
+  `).join("");
+  document.querySelectorAll("[data-del-hw]").forEach(btn => {
+    btn.onclick = async () => { db.homeworks = db.homeworks.filter(x => x.id !== btn.dataset.delHw); await saveDb(); renderAdminPortal(); };
+  });
+
+  $("adminContactsList").innerHTML = (db.contacts || []).map(c => `
+    <div class="contact-card between">
+      <div style="flex:1"><b>${esc(c.name)}</b> — ${esc(c.role)}</div>
+      <button type="button" class="reject-btn icon-btn" data-del-c="${c.id}">حذف</button>
+    </div>
+  `).join("");
+  document.querySelectorAll("[data-del-c]").forEach(btn => {
+    btn.onclick = async () => { db.contacts = db.contacts.filter(x => x.id !== btn.dataset.delC); await saveDb(); renderAdminPortal(); };
+  });
+
+  const sugs = (db.suggestions || []).slice().reverse();
+  $("adminSuggestionsList").innerHTML = sugs.length
+    ? sugs.map(s => `
+        <div class="sug-card">
+          <div class="between">
+            <strong style="color:var(--gold-soft)">${esc(s.title)}</strong>
+            <small>${esc(s.studentKey)}</small>
+          </div>
+          <p style="color:#fff;margin-top:5px">${esc(s.body)}</p>
+        </div>
+      `).join("")
+    : `<p>لا توجد اقتراحات بعد.</p>`;
+}
+
+function renderAccountsTable() {
+  const q = ($("searchAccountsInput").value || "").trim().toLowerCase();
+  const list = sortedStudents().filter(s =>
+    !q || (s.name + " " + s.username + " " + s.seq).toLowerCase().includes(q)
+  );
+
+  $("accountsTableBody").innerHTML = list.map(s => `
+    <tr>
+      <td class="c-seq" data-label="#">${s.seq}</td>
+      <td class="c-user" data-label="Username"><span class="mono">${esc(s.username)}</span></td>
+      <td class="c-pin" data-label="الباسورد"><span class="pin-badge">${esc(s.password)}</span></td>
+      <td class="c-name" data-label="الاسم"><b>${esc(s.name)}</b></td>
+      <td class="c-class" data-label="الفصل">فرقة ${esc(s.grade)} — ${esc(getDivisionName(s.grade, s.classNum))}</td>
+      <td class="row c-actions">
+        <button type="button" class="secondary icon-btn" data-edit-name="${esc(s.username)}">تعديل الاسم</button>
+        <button type="button" class="secondary icon-btn" data-reset-pin="${esc(s.username)}">باسورد جديد</button>
+      </td>
+    </tr>
+  `).join("");
+
+  document.querySelectorAll("[data-edit-name]").forEach(btn => {
+    btn.onclick = async () => {
+      const u = btn.dataset.editName;
+      const st = db.students[u];
+      const newName = prompt(`أدخل الاسم الجديد للطالب (${u}):`, st.name);
+      if (newName && newName.trim()) {
+        st.name = newName.trim();
+        renderAdminPortal();
+        await saveDb();
+        showAdminNotice(`تم تحديث اسم (${u}) بنجاح.`);
+      }
+    };
+  });
+
+  document.querySelectorAll("[data-reset-pin]").forEach(btn => {
+    btn.onclick = async () => {
+      const u = btn.dataset.resetPin;
+      db.students[u].password = generateRandom4DigitPin();
+      renderAdminPortal();
+      await saveDb();
+      showAdminNotice(`تم توليد باسورد جديد للطالب (${u}): ${db.students[u].password}`);
+    };
+  });
+}
+
+$("searchAccountsInput").oninput = renderAccountsTable;
+
+$("addSingleStudentBtn").onclick = async () => {
+  const name = $("addStudentName").value.trim();
+  const grade = $("addStudentGrade").value;
+  const classNum = $("addStudentClass").value;
+  if (!name) return alert("اكتب اسم الطالب أولاً");
+
+  const seq = db.nextSeq;
+  const username = `atomer${seq}`;
+  const password = "1234";
+  db.students[username] = { seq, username, password, name, grade, classNum };
+  db.nextSeq = seq + 1;
+  $("addStudentName").value = "";
+  renderAdminPortal();
+  await saveDb();
+  showAdminNotice(`✓ تمت إضافة (${name}) — Username: ${username} | الباسورد: ${password}`);
+};
+
+$("addBulkPromptBtn").onclick = () => {
+  $("bulkBox").hidden = !$("bulkBox").hidden;
+};
+
+$("confirmBulkAddBtn").onclick = async () => {
+  const lines = ($("bulkNamesTextarea").value || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if (!lines.length) return alert("اكتب اسم واحد على الأقل");
+
+  const grade = $("addStudentGrade").value;
+  const classNum = $("addStudentClass").value;
+  for (const name of lines) {
+    const seq = db.nextSeq;
+    const username = `atomer${seq}`;
+    db.students[username] = { seq, username, password: "1234", name, grade, classNum };
+    db.nextSeq = seq + 1;
+  }
+  $("bulkNamesTextarea").value = "";
+  $("bulkBox").hidden = true;
+  renderAdminPortal();
+  await saveDb();
+  showAdminNotice(`✓ تمت إضافة ${lines.length} طالب جدد بنجاح.`);
+};
+
+$("importNamesFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: "array" });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+
+  let updated = 0, added = 0;
+  rows.forEach((r, idx) => {
+    const col0 = String(r[0] || "").trim();
+    const col1 = String(r[1] || "").trim();
+    if (!col0 && !col1) return;
+    if (idx === 0 && /name|الاسم|username/i.test(col0 + col1)) return;
+
+    const name = col1 || col0;
+    const seqNum = col1 && !isNaN(Number(col0)) ? Number(col0) : null;
+    if (seqNum && db.students[`atomer${seqNum}`]) {
+      db.students[`atomer${seqNum}`].name = name;
+      updated++;
+    } else {
+      const seq = db.nextSeq++;
+      const username = `atomer${seq}`;
+      db.students[username] = { seq, username, password: "1234", name, grade: "1", classNum: "1" };
+      added++;
+    }
+  });
+
+  e.target.value = "";
+  renderAdminPortal();
+  await saveDb();
+  showAdminNotice(`✓ تم تحديث ${updated} اسم وإضافة ${added} حساب جديد من الملف.`);
+};
+
+$("exportAccountsExcel").onclick = () => {
+  const rows = [
+    ["#", "Username", "Password (4-Digits)", "اسم الطالب", "الفرقة", "الفصل / القسم"],
+    ...sortedStudents().map(s => [s.seq, s.username, s.password, s.name, s.grade, getDivisionName(s.grade, s.classNum)])
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "ATOMERS_Accounts");
+  XLSX.writeFile(wb, "ATOMERS_Accounts.xlsx");
+};
+
+$("regenAllPinsBtn").onclick = async () => {
+  if (!confirm("هل تريد إعادة توليد باسورد عشوائي جديد من 4 أرقام لجميع الطلاب؟")) return;
+  for (const k of Object.keys(db.students)) {
+    db.students[k].password = generateRandom4DigitPin();
+  }
+  renderAdminPortal();
+  await saveDb();
+  showAdminNotice("تم تجديد جميع كلمات المرور (4 أرقام) بنجاح.");
+};
+
+$("markPresentBtn").onclick = async () => {
+  const k = normalizeKey($("attStudentKey").value); if (!k) return alert("أدخل كود الطالب.");
+  if (!db.attendance) db.attendance = {};
+  db.attendance[k] = { status: "present", updatedAt: new Date().toLocaleString("ar-EG") };
+  await saveDb(); renderAdminPortal(); showAdminNotice(`✓ تم تسجيل (${k}) حضر اليوم.`);
+};
+$("markAbsentBtn").onclick = async () => {
+  const k = normalizeKey($("attStudentKey").value); if (!k) return alert("أدخل كود الطالب.");
+  if (!db.attendance) db.attendance = {};
+  db.attendance[k] = { status: "absent", updatedAt: new Date().toLocaleString("ar-EG") };
+  await saveDb(); renderAdminPortal(); showAdminNotice(`تم تسجيل (${k}) غائب اليوم.`, "bad");
+};
+$("saveTomorrowBtn").onclick = async () => {
+  db.tomorrowSubjects = $("editTomorrowSubjects").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  db.meals = {
+    breakfast: { name: "الفطار", time: $("editBreakfastTime").value.trim(), menu: $("editBreakfastMenu").value.trim() },
+    lunch:     { name: "الغداء", time: $("editLunchTime").value.trim(), menu: $("editLunchMenu").value.trim() },
+    dinner:    { name: "العشاء", time: $("editDinnerTime").value.trim(), menu: $("editDinnerMenu").value.trim() }
+  };
+  await saveDb(); showAdminNotice("✓ تم حفظ مواد ومنيو الغد.");
+};
+$("addHomeworkBtn").onclick = async () => {
+  const subject = $("hwSubject").value.trim(), desc = $("hwDesc").value.trim();
+  const due = $("hwDue").value || getTomorrowArabicLabel().iso;
+  if (!subject || !desc) return alert("أدخل المادة والتفاصيل.");
+  if (!db.homeworks) db.homeworks = [];
+  db.homeworks.unshift({ id: "hw_" + Date.now(), subject, desc, due });
+  $("hwSubject").value = ""; $("hwDesc").value = "";
+  await saveDb(); renderAdminPortal(); showAdminNotice("✓ تمت إضافة الواجب.");
+};
+$("addContactBtn").onclick = async () => {
+  const name = $("cName").value.trim(), role = $("cRole").value.trim();
+  const phone = $("cPhone").value.trim().replace(/[^\d]/g, ""), hours = $("cHours").value.trim();
+  if (!name || !phone) return alert("أدخل الاسم ورقم الهاتف.");
+  if (!db.contacts) db.contacts = [];
+  db.contacts.push({ id: "c_" + Date.now(), name, role, phone, hours });
+  $("cName").value = ""; $("cRole").value = ""; $("cPhone").value = ""; $("cHours").value = "";
+  await saveDb(); renderAdminPortal(); showAdminNotice("✓ تمت إضافة جهة التواصل.");
+};
+$("saveCommunityBtn").onclick = async () => {
+  db.announcement = $("adminAnnouncementInput").value.trim();
+  const q = $("adminPollQuestionInput").value.trim();
+  const opts = [$("adminPollOpt1").value.trim(), $("adminPollOpt2").value.trim(), $("adminPollOpt3").value.trim()].filter(Boolean);
+  if (q && opts.length >= 2) {
+    db.poll = { question: q, options: opts, votes: opts.map(() => 0), voters: {} };
+  }
+  await saveDb();
+  showAdminNotice("✓ تم نشر الإعلان والتصويت الجديد للطلاب.");
+};
+$("saveParentPinBtn").onclick = async () => {
+  const p = $("newParentPinInput").value.trim();
+  if (p.length < 4) return alert("اجعل باسورد ولي الأمر 4 أرقام على الأقل");
+  db.parentPin = p;
+  $("newParentPinInput").value = "";
+  await saveDb();
+  renderAdminPortal();
+  showAdminNotice("✓ تم تحديث باسورد ولي الأمر بنجاح.");
+};
+$("saveAdminPinBtn").onclick = async () => {
+  const p = $("newAdminPinInput").value.trim();
+  if (p.length < 4) return alert("اجعل الباسورد 4 أرقام على الأقل");
+  db.adminPin = p;
+  $("newAdminPinInput").value = "";
+  await saveDb();
+  showAdminNotice("✓ تم تغيير باسورد الإدارة بنجاح.");
+};
+
+loadDb();
+</script>
+</body>
+</html>
